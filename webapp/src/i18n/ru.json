@@ -72,6 +72,14 @@
     "completed": "Завершён",
     "cancelled": "Отменён"
   },
+  "orders": {
+    "reorder": "Повторить заказ",
+    "reorder_confirm_message": "Добавить {{count}} товаров из этого заказа в корзину?",
+    "reorder_success": "Добавлено {{added}} товаров в корзину",
+    "reorder_partial": "Добавлено {{added}}, пропущено {{skipped}} (нет в наличии)",
+    "reorder_empty": "В этом заказе нет доступных товаров",
+    "reorder_error": "Не удалось добавить заказ в корзину"
+  },
   "catalog": {
     "title": "Каталог",
     "search_placeholder": "Поиск по названию или артикулу",

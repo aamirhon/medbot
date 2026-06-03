@@ -72,6 +72,14 @@
     "completed": "Yakunlangan",
     "cancelled": "Bekor qilingan"
   },
+  "orders": {
+    "reorder": "Buyurtmani takrorlash",
+    "reorder_confirm_message": "Ushbu buyurtmadan {{count}} ta mahsulotni savatchaga qo'shasizmi?",
+    "reorder_success": "{{added}} ta mahsulot savatchaga qo'shildi",
+    "reorder_partial": "{{added}} ta qo'shildi, {{skipped}} ta o'tkazib yuborildi (mavjud emas)",
+    "reorder_empty": "Bu buyurtmada mavjud mahsulot yo'q",
+    "reorder_error": "Buyurtmani savatchaga qo'shib bo'lmadi"
+  },
   "catalog": {
     "title": "Katalog",
     "search_placeholder": "Nomi yoki artikul bo'yicha qidirish",

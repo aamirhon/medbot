@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.auth import get_current_user
 from db import get_session
-from models import Order, OrderItem, Organization, User
+from models import CartItem, Order, OrderItem, Organization, Product, ProductVariant, User
 from services.orders import create_order_from_cart, OrderCreationError
 from services.sync import make_client
 
@@ -160,3 +160,85 @@ async def get_order(order_id: str, user: User = Depends(get_current_user)):
         if not order or order.user_id != user.id:
             raise HTTPException(404, "Заказ не найден")
         return _order_to_out(order, order.items)
+
+
+# ─── Reorder ──────────────────────────────────────────────────────────────────
+
+class SkippedItem(BaseModel):
+    variant_id: str
+    product_name: str
+    reason: str
+
+
+class ReorderOut(BaseModel):
+    added: int
+    skipped: list[SkippedItem]
+    cart_total_items: int
+
+
+@router.post("/{order_id}/reorder", response_model=ReorderOut)
+async def reorder(order_id: str, user: User = Depends(get_current_user)):
+    async with get_session() as db:
+        order = await _load_order_with_items(db, order_id)
+        if not order or order.user_id != user.id:
+            raise HTTPException(404, detail={"error": "order_not_found"})
+
+        added = 0
+        skipped: list[SkippedItem] = []
+
+        for item in order.items:
+            variant = await db.get(ProductVariant, item.variant_id)
+
+            if variant is None:
+                skipped.append(SkippedItem(
+                    variant_id=item.variant_id,
+                    product_name=item.product_name,
+                    reason="variant_not_found",
+                ))
+                continue
+
+            product = await db.get(Product, variant.product_id)
+
+            if product is None or not product.is_active:
+                skipped.append(SkippedItem(
+                    variant_id=item.variant_id,
+                    product_name=item.product_name,
+                    reason="variant_inactive",
+                ))
+                continue
+
+            if not variant.is_orderable:
+                skipped.append(SkippedItem(
+                    variant_id=item.variant_id,
+                    product_name=item.product_name,
+                    reason="product_not_orderable",
+                ))
+                continue
+
+            result = await db.execute(
+                select(CartItem).where(
+                    CartItem.user_id == user.id,
+                    CartItem.variant_id == item.variant_id,
+                )
+            )
+            existing = result.scalar_one_or_none()
+
+            if existing:
+                existing.quantity += item.quantity
+            else:
+                db.add(CartItem(
+                    user_id=user.id,
+                    variant_id=item.variant_id,
+                    quantity=item.quantity,
+                ))
+
+            added += 1
+
+        await db.commit()
+
+        count_result = await db.execute(
+            select(func.count(CartItem.id)).where(CartItem.user_id == user.id)
+        )
+        cart_total_items = count_result.scalar_one()
+
+        return ReorderOut(added=added, skipped=skipped, cart_total_items=cart_total_items)

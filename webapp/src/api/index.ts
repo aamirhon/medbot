@@ -153,6 +153,12 @@ export interface OrderListItem {
 
 // ─── Order API ────────────────────────────────────────────────────────────────
 
+export interface ReorderResult {
+  added: number;
+  skipped: Array<{ variant_id: string; product_name: string; reason: string }>;
+  cart_total_items: number;
+}
+
 export const orderApi = {
   create: (comment: string): Promise<Order> =>
     api.post<Order>('/orders', { comment }).then((r) => r.data),
@@ -160,6 +166,8 @@ export const orderApi = {
     api.get<OrderListItem[]>('/orders').then((r) => r.data),
   get: (id: string): Promise<Order> =>
     api.get<Order>(`/orders/${id}`).then((r) => r.data),
+  reorder: (orderId: string): Promise<ReorderResult> =>
+    api.post<ReorderResult>(`/orders/${orderId}/reorder`).then((r) => r.data),
 };
 
 // ─── Cart types ───────────────────────────────────────────────────────────────
