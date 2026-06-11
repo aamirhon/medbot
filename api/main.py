@@ -3,15 +3,16 @@ FastAPI бэкенд для Mini App.
 Запуск: uvicorn api.main:app --host 0.0.0.0 --port 8002
 """
 import logging
+from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from api.auth import get_current_user
-from api.routers import catalog, cart, orders
+from api.routers import catalog, cart, orders, compat
 from models import User, Organization
-from db import get_session
+from db import get_session, init_db
 
 logging.basicConfig(
     level=logging.INFO,
@@ -19,7 +20,15 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-app = FastAPI(title="Albatros Mini App API", version="1.0.0")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    # create_all для новых таблиц (reservations) при запуске API отдельно от бота
+    await init_db()
+    yield
+
+
+app = FastAPI(title="Albatros Mini App API", version="1.0.0", lifespan=lifespan)
 
 # CORS — разрешаем запросы с фронтенда (Telegram WebApp)
 app.add_middleware(
@@ -33,6 +42,7 @@ app.add_middleware(
 app.include_router(catalog.router)
 app.include_router(cart.router)
 app.include_router(orders.router)
+app.include_router(compat.router)
 
 
 # ─── Auth check / user info ──────────────────────────────────────────────────
@@ -67,4 +77,10 @@ async def me(user: User = Depends(get_current_user)):
 
 @app.get("/health")
 async def health():
+    return {"status": "ok"}
+
+
+@app.get("/ping")
+async def ping():
+    """Warmup-эндпоинт, который дёргает фронтенд при старте."""
     return {"status": "ok"}

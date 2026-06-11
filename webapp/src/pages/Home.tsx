@@ -1,95 +1,68 @@
-import { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
-import { getMe, getCategories } from '../api';
-import type { Category, Me } from '../api';
-import styles from './Home.module.css';
+const DEPARTMENTS = [
+  { id: 'maglumi-x6',   label: 'ИХЛА',          tonal: 'a' },
+  { id: 'biossays-240', label: 'БИОХИМИЯ',       tonal: 'b' },
+  { id: 'dh-615',       label: 'ГЕМАТОЛОГИЯ',    tonal: 'a' },
+  { id: 'coming-soon',  label: 'ГЕМОСТАЗ',       tonal: 'b' },
+  { id: 'coming-soon2', label: 'МИКРОБИОЛОГИЯ',  tonal: 'a' },
+  { id: 'coming-soon3', label: 'ВКК',            tonal: 'b' },
+] as const;
+
+const ANALYZER_IDS: Record<string, string> = {
+  'maglumi-x6':   '/analyzer/maglumi-x6',
+  'biossays-240': '/analyzer/biossays-240',
+  'dh-615':       '/analyzer/dh-615',
+};
 
 export function Home() {
-  const { t } = useTranslation();
   const navigate = useNavigate();
+  // Прогрев каталога делает App.tsx (apiFetch('/products')) — здесь не дублируем
 
-  const [me, setMe] = useState<Me | null>(null);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    Promise.all([getMe(), getCategories()])
-      .then(([meData, cats]) => {
-        setMe(meData);
-        // Только категории верхнего уровня (без parent)
-        setCategories(cats.filter((c) => c.parent_id === null));
-      })
-      .catch((err) => {
-        console.error(err);
-        setError(err.response?.data?.detail || 'Ошибка загрузки');
-      })
-      .finally(() => setLoading(false));
-  }, []);
-
-  if (loading) return <div className={styles.center}>{t('common.loading')}</div>;
-  if (error) return <div className={styles.center}>{error}</div>;
+  function handleCard(id: string) {
+    const route = ANALYZER_IDS[id];
+    if (route) navigate(route);
+  }
 
   return (
-    <div className={styles.container}>
-      {me && (
-        <div className={styles.greeting}>
-          {t('home.greeting', { name: me.first_name })}
-          <div className={styles.orgName}>{me.organization.name}</div>
+    <div style={{ paddingBottom: 'calc(70px + env(safe-area-inset-bottom))' }}>
+      {/* Blue gradient banner */}
+      <div className="home-banner">
+        <div className="home-banner__title">КАТАЛОГ</div>
+        <div className="home-banner__sub">ВСЕХ РЕАГЕНТОВ И РАСХОДНЫХ МАТЕРИАЛОВ</div>
+        <div className="home-banner__pills">
+          <span className="home-banner__pill">ИХЛА</span>
+          <span className="home-banner__pill">БИОХИМИЯ</span>
+          <span className="home-banner__pill">ГЕМАТОЛОГИЯ</span>
         </div>
-      )}
+      </div>
 
-      {me?.has_limits && (
-        <div className={styles.warning}>{t('home.limits_warning')}</div>
-      )}
+      <div style={{ textAlign: 'center', margin: '16px 0 12px' }}>
+        <button
+          className="btn-outline"
+          style={{ width: 'fit-content', padding: '8px 20px' }}
+          onClick={() => navigate('/history')}
+        >
+          История заказов
+        </button>
+      </div>
 
-      <h2 className={styles.sectionTitle}>{t('home.categories_title')}</h2>
-
-      <div className={styles.grid}>
-        {categories.map((cat) => (
+      {/* Department card grid */}
+      <div className="dept-grid">
+        {DEPARTMENTS.map(dept => (
           <button
-            key={cat.id}
-            className={styles.card}
-            onClick={() => navigate(`/catalog?category=${cat.id}`)}
+            key={dept.id + dept.label}
+            className={`dept-card dept-card--${dept.tonal} ${!ANALYZER_IDS[dept.id] ? 'dept-card--disabled' : ''}`}
+            onClick={() => handleCard(dept.id)}
+            disabled={!ANALYZER_IDS[dept.id]}
           >
-            <div className={styles.cardIcon}>{getCategoryIcon(cat.name)}</div>
-            <div className={styles.cardName}>{cat.name}</div>
-            <div className={styles.cardCount}>
-              {cat.product_count} {t('common.products')}
-            </div>
+            <span className="dept-card__label">{dept.label}</span>
+            {!ANALYZER_IDS[dept.id] && (
+              <span className="dept-card__soon">Скоро</span>
+            )}
           </button>
         ))}
       </div>
-
-      <button
-        className={styles.allButton}
-        onClick={() => navigate('/catalog')}
-      >
-        {t('home.all_products')} →
-      </button>
     </div>
   );
-}
-
-export default Home;
-
-/** Простая иконка по первой букве — заменим на нормальные иконки позже */
-function getCategoryIcon(name: string): string {
-  const icons: Record<string, string> = {
-    'ИХЛА': '🧪',
-    'Биохимия': '🔬',
-    'Гематология': '🩸',
-    'Гликированный гемоглобин': '📊',
-    'Гемостаз': '💊',
-    'Микробиология': '🦠',
-    'Анализ мочи': '💧',
-    'Контроль качества': '✓',
-    'Расходные материалы': '📦',
-  };
-  for (const key in icons) {
-    if (name.includes(key)) return icons[key];
-  }
-  return '◆';
 }

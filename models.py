@@ -262,6 +262,28 @@ class OrderEvent(Base):
     order: Mapped["Order"] = relationship(back_populates="events")
 
 
+# ─── Reservations (Mini App брони, 3 дня) ─────────────────────────────────────
+
+class Reservation(Base):
+    """
+    Бронь из Mini App: клиент откладывает позиции на 3 дня.
+    id генерируется фронтендом (формат DDMMYYYY-BR-AA-001).
+    items — снимок позиций в JSON (product_id = variant id, name, qty, price...).
+    """
+    __tablename__ = "reservations"
+
+    id:          Mapped[str] = mapped_column(String(40), primary_key=True)
+    user_id:     Mapped[str] = mapped_column(ForeignKey("users.id"))
+    client_name: Mapped[str] = mapped_column(String(255), default="")
+    username:    Mapped[str] = mapped_column(String(100), default="")
+    note:        Mapped[str] = mapped_column(Text, default="")
+    items:       Mapped[list] = mapped_column(JSON, default=list)
+    created_at:  Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    expires_at:  Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+    user: Mapped["User"] = relationship()
+
+
 # ─── Sync Log ─────────────────────────────────────────────────────────────────
 
 class SyncLog(Base):

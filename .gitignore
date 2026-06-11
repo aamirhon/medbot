@@ -25,3 +25,6 @@ webapp/dist/
 # Misc
 *.log
 *.tmp
+
+# Local backup of pre-swap frontend (original is in git history on main)
+webapp_backup/
