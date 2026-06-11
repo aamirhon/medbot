@@ -436,11 +436,13 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 /* ── DEPARTMENT GRID (Home page)  ──────────────────────────── */
 /* ═══════════════════════════════════════════════════════════ */
 
+/* Сетка адаптируется как в прошлой версии (webapp_backup):
+   1 колонка (телефон) → 3 (≥640) → 4 (≥1024), гэпы 10 / 12 / 14 */
 .dept-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  padding: 0 14px 20px;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  padding: 0 var(--container-px) 20px;
 }
 
 .dept-card {
