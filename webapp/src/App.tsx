@@ -172,6 +172,7 @@ function AppShell() {
         >
           ◀ Staff Panel
         </button>
+        <div className="app">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route
@@ -221,6 +222,7 @@ function AppShell() {
           <Route path="/profile" element={<Profile />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </div>
         <BottomNav cartCount={totalCount} />
       </>
     );
@@ -229,6 +231,7 @@ function AppShell() {
   return (
     <>
       <LoadingScreen visible={loading} />
+      <div className="app">
       <Routes>
         <Route path="/" element={<Home />} />
         <Route
@@ -278,6 +281,7 @@ function AppShell() {
         <Route path="/profile" element={<Profile />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </div>
 
       <BottomNav cartCount={totalCount} />
     </>

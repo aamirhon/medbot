@@ -170,6 +170,8 @@ export function OrderConfirm({ items, note, user, initData, getItemPrice, totalP
         bottom: '65px',
         left: 0,
         right: 0,
+        maxWidth: 'var(--container-max, 480px)',
+        margin: '0 auto',
         backgroundColor: 'var(--bg, #fff)',
         padding: '12px 16px',
         borderTop: '1px solid var(--border, #eee)',

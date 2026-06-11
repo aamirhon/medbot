@@ -163,7 +163,7 @@ export function StaffBottomNav() {
 
   return (
     <nav style={{
-      position: 'fixed', bottom: 0, left: 0, right: 0, maxWidth: 480, margin: '0 auto',
+      position: 'fixed', bottom: 0, left: 0, right: 0, maxWidth: 'var(--container-max, 480px)', margin: '0 auto',
       display: 'flex', background: '#fff', borderTop: '1px solid var(--border)',
       padding: '6px 0 8px', zIndex: 200,
     }}>
